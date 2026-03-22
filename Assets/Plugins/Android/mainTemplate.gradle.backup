@@ -1,0 +1,72 @@
+// =====================================================================
+// mainTemplate.gradle
+// Place this at: Assets/Plugins/Android/mainTemplate.gradle
+// This overrides Unity's auto-generated gradle file.
+// =====================================================================
+
+apply plugin: 'com.android.application'
+
+// Unity-generated section — do not rename these tokens
+**APPLY_PLUGINS**
+
+android {
+    compileSdkVersion 33
+    buildToolsVersion '33.0.0'
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    defaultConfig {
+        minSdkVersion 24
+        targetSdkVersion 33       // IMPORTANT: 33 for OPPO A78 5G ColorOS stability
+
+        applicationId '**APPLICATIONID**'
+        versionCode **VERSION_CODE**
+        versionName '**VERSION_NAME**'
+
+        // ARM64 only — matches OPPO A78 5G hardware
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
+    }
+
+    lintOptions {
+        abortOnError false
+    }
+
+    aaptOptions {
+        noCompress = ['.unity3d', '.ress', '.resource', '.obb'] + unityStreamingAssets.tokenize(', ')
+        ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~"
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled false
+            useProguard false
+            jniDebuggable true
+            debuggable true
+        }
+        release {
+            minifyEnabled false
+            useProguard false
+            debuggable false
+            jniDebuggable false
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    packagingOptions {
+        // Prevent duplicate file issues
+        pickFirst 'lib/arm64-v8a/libc++_shared.so'
+        exclude 'META-INF/LICENSE'
+        exclude 'META-INF/LICENSE.txt'
+    }
+}
+
+dependencies {
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
+    implementation 'com.google.ar:core:1.40.0'    // ARCore SDK
+    **DEPS**
+}
